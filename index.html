@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Loop Lab — Pattern Printing Master Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1525;
+    --panel:#161F35;
+    --panel-2:#1C2742;
+    --panel-3:#222F4F;
+    --ink:#ECE8DE;
+    --muted:#8C93A8;
+    --amber:#FFB454;
+    --teal:#6EE7C8;
+    --coral:#FF8B7B;
+    --rule:rgba(236,232,222,0.09);
+    --warn-bg:rgba(255,180,84,0.10);
+    --warn-bd:rgba(255,180,84,0.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0) 240px),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  ::selection{ background:var(--amber); color:#0E1525; }
+
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- SIDEBAR ---------- */
+  .rail{
+    width:280px; flex:0 0 280px;
+    background:var(--panel);
+    border-right:1px solid var(--rule);
+    padding:22px 0 40px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .brand{ padding:0 20px 18px; border-bottom:1px solid var(--rule); margin-bottom:10px;}
+  .brand .mark{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:21px;
+    letter-spacing:0.2px; display:flex; align-items:center; gap:8px;
+  }
+  .brand .mark .dot{ color:var(--amber); }
+  .brand .sub{ color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.5; }
+
+  .cat{ margin-top:14px; }
+  .cat-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.2px;
+    color:var(--muted); text-transform:uppercase; padding:6px 20px; opacity:0.85;
+  }
+  .item{
+    display:flex; align-items:baseline; gap:10px;
+    padding:8px 20px; cursor:pointer; font-size:13.6px;
+    border-left:2px solid transparent; color:var(--ink); opacity:0.82;
+    transition:background .12s ease, opacity .12s ease, border-color .12s ease;
+  }
+  .item .n{ font-family:'JetBrains Mono',monospace; color:var(--teal); font-size:11.5px; width:20px; flex:0 0 20px;}
+  .item:hover{ background:var(--panel-2); opacity:1; }
+  .item.active{
+    background:var(--panel-3); opacity:1; border-left-color:var(--amber);
+    font-weight:600;
+  }
+  .item.active .n{ color:var(--amber); }
+
+  /* ---------- MAIN ---------- */
+  .main{ flex:1; min-width:0; padding:34px 44px 80px; max-width:980px; }
+  .crumbs{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); margin-bottom:10px; letter-spacing:0.3px;}
+  .crumbs b{ color:var(--teal); font-weight:600;}
+
+  .title-row{ display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:6px;}
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700; margin:0;
+    letter-spacing:0.2px;
+  }
+  .same-as{ color:var(--muted); font-size:13px; margin-top:4px; font-style:italic;}
+
+  .formula{
+    font-family:'JetBrains Mono',monospace; font-size:13.5px; color:var(--ink);
+    background:var(--panel-2); border:1px solid var(--rule); border-radius:8px;
+    padding:9px 14px; margin:16px 0 22px; display:inline-block;
+  }
+  .formula .i{ color:var(--amber); font-weight:700;}
+  .formula .j{ color:var(--teal); font-weight:700;}
+
+  .ctrl-row{ display:flex; align-items:center; gap:14px; margin-bottom:18px; flex-wrap:wrap;}
+  .n-box{
+    display:flex; align-items:center; gap:10px; background:var(--panel-2);
+    border:1px solid var(--rule); border-radius:10px; padding:8px 14px;
+  }
+  .n-box label{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);}
+  .n-box input[type=range]{ width:140px; accent-color:var(--amber); }
+  .n-val{
+    font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--amber);
+    background:var(--panel-3); border-radius:6px; padding:2px 9px; min-width:22px; text-align:center;
+  }
+
+  .warn-note{
+    background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:10px;
+    padding:13px 16px; font-size:13.5px; line-height:1.6; margin-bottom:20px;
+    color:var(--ink);
+  }
+  .warn-note b{ color:var(--amber); }
+
+  .panel{
+    background:var(--panel-2); border:1px solid var(--rule); border-radius:14px;
+    padding:20px 22px; margin-bottom:20px;
+  }
+  .panel h3{
+    font-family:'Space Grotesk',sans-serif; font-size:14px; margin:0 0 12px;
+    color:var(--muted); font-weight:600; letter-spacing:0.4px; text-transform:uppercase;
+  }
+
+  .output-card{
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 14px 14px;
+    background-color:#0B1120;
+    border:1px solid var(--rule); border-radius:10px;
+    padding:18px 22px; overflow-x:auto;
+  }
+  .output-card pre{
+    margin:0; font-family:'JetBrains Mono',monospace; font-size:15px; line-height:1.55;
+    color:var(--coral); white-space:pre;
+  }
+  .output-card .ln{ display:block; opacity:0; transform:translateY(2px); animation:rise .28s ease forwards; }
+
+  @keyframes rise{ to{ opacity:1; transform:translateY(0);} }
+
+  table.trace{ width:100%; border-collapse:collapse; font-family:'JetBrains Mono',monospace; font-size:12.6px;}
+  table.trace th{
+    text-align:left; color:var(--muted); font-weight:600; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.5px; padding:6px 10px; border-bottom:1px solid var(--rule);
+  }
+  table.trace td{ padding:7px 10px; border-bottom:1px solid var(--rule); vertical-align:top;}
+  table.trace tr:last-child td{ border-bottom:none; }
+  table.trace td.i{ color:var(--amber); font-weight:700; width:34px;}
+  table.trace td.info{ color:var(--teal); }
+  table.trace td.line{ color:var(--ink); white-space:pre; }
+
+  pre.code{
+    margin:0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.65;
+    color:var(--ink); white-space:pre-wrap; word-break:break-word;
+  }
+  pre.code .c{ color:var(--muted); font-style:italic; }
+
+  .explain{ font-size:14.5px; line-height:1.85; color:var(--ink); }
+  .explain b{ color:var(--amber); }
+
+  .footer-note{
+    text-align:center; color:var(--muted); font-size:12px; margin-top:38px;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  /* mobile */
+  .menu-btn{ display:none; }
+  @media (max-width: 880px){
+    .app{ flex-direction:column; }
+    .rail{ width:100%; flex:none; height:auto; position:relative; max-height:54vh; }
+    .main{ padding:24px 18px 60px; }
+    h1{ font-size:24px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail">
+    <div class="brand">
+      <div class="mark">LOOP<span class="dot">·</span>LAB</div>
+      <div class="sub">Nested loops, dry-run by dry-run.<br>100 patterns · Python · i/j/k traced.</div>
+    </div>
+    <div id="navHost"></div>
+  </nav>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const rep = (ch, count) => count > 0 ? ch.toString().repeat(count) : '';
+const A = x => String.fromCharCode(64 + x); // chr(64+x)
+
+/* ============== PATTERN DEFINITIONS ============== */
+const PATTERNS = [
+
+/* ---------------- STAR PATTERNS ---------------- */
+{
+  cat:"Star Patterns", id:"st1", title:"Right Angle Triangle",
+  formula:"stars = <span class='i'>i</span>",
+  code:`n=int(input("Enter the number of rows: "))
+for i in range(1, n + 1):       # i show the number of rows
+    for j in range(i):          # here i show the no of stars
+        print("*", end="")
+    print()`,
+  explain:`Sabse simple pattern. Sirf ek hi formula yaad rakhna hai: <b>row number = stars ki ginti</b>. Outer loop <b>i</b> row control karta hai, inner loop <b>j</b> sirf counter hai jo 0 se i-1 tak chalta hai — uska kaam bas <b>i baar</b> star print karna hai, uski value kabhi use nahi hoti.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ out.push({i, line:rep('*',i), info:`j=0..${i-1} → ${i} star(s)`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st2", title:"Left Angle Triangle",
+  formula:"spaces = n − <span class='i'>i</span> &nbsp;|&nbsp; stars = <span class='i'>i</span>",
+  code:`n=int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i):      # (n-i) show the number of spaces
+        print(" ", end="")
+    for j in range(i):          # print i no of stars
+        print("*", end="")
+    print()`,
+  explain:`Yahan ek naya idea aata hai: <b>do alag-alag inner loops</b> ek hi row mein — pehla spaces ke liye, doosra stars ke liye. Jaise-jaise row badhti hai (i↑), spaces ghatte hain (n-i↓) aur stars badhte hain (i↑). Yeh trick aage Pyramid, Diamond sab jagah repeat hoti hai — bas formula badalti hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; out.push({i, line:rep(' ',sp)+rep('*',i), info:`spaces=${sp}, stars=${i}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st3", title:"Pyramid Pattern",
+  formula:"spaces = n − <span class='i'>i</span> &nbsp;|&nbsp; stars = 2<span class='i'>i</span> − 1",
+  code:`n=int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i):      # spaces
+        print(" ", end="")
+    for k in range(2 * i - 1):  # odd no. of stars
+        print("*", end="")
+    print()`,
+  explain:`Same do-loop structure jo Left Angle Triangle mein tha, bas stars ki ginti ab <b>odd number (2i-1)</b> hai instead of plain i. Yaad rakhne ka trick: row 1 mein hamesha 1 star, har agli row mein 2 extra stars (1,3,5,7,9...) — isiliye 2i-1 formula kaam karta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i, st=2*i-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st4", title:"Diamond Pattern",
+  formula:"Upar: Pyramid &nbsp;|&nbsp; Neeche: Pyramid ulta (k = n − <span class='i'>i</span>)",
+  code:`n=int(input("Enter the number of rows: "))
+# TOP HALF (same as pyramid pattern)
+for i in range(1, n + 1):
+    for j in range(n - i):
+        print(" ", end="")
+    for k in range(2 * i - 1):
+        print("*", end="")
+    print()
+# LOWER HALF (mirror, using k = n-i)
+for i in range(1, n):
+    k = n - i                   # reverse indexing
+    for j in range(n - k):
+        print(" ", end="")
+    for a in range(2 * k - 1):
+        print("*", end="")
+    print()`,
+  explain:`Diamond = Pyramid (upar) + Pyramid ka ulta version (neeche), do alag for-loops mein. Lower half mein trick hai <b>k = n − i</b> — yeh row number ko "reverse" kar deta hai taaki stars dhire dhire ghatne lagein. Lower loop <b>range(1,n)</b> se start hota hai (n se nahi), kyunki middle wali widest row already top half mein print ho chuki hai — warna wo row do baar print ho jaati.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i, st=2*i-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`(top) spaces=${sp}, stars=${st}`}); }
+    for(let i=1;i<n;i++){ const k=n-i, sp=n-k, st=2*k-1; out.push({i:`${i}'`, line:rep(' ',sp)+rep('*',st), info:`(bottom) k=${k}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st5", title:"Inverted Pyramid",
+  formula:"k = n − <span class='i'>i</span> + 1 &nbsp;|&nbsp; spaces = n−k &nbsp;|&nbsp; stars = 2k−1",
+  code:`n=int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    k = n - i + 1                 # reverse indexing
+    for j in range(n - k):
+        print(" ", end="")
+    for a in range(2 * k - 1):
+        print("*", end="")
+    print()`,
+  explain:`Pyramid ka simple ulta — sabse choti row ki jagah sabse badi row sabse pehle aati hai. Yeh ho raha hai ek chhote se trick se: row number i ko ek naye variable <b>k</b> mein "reverse" kar diya — i=1 par k=n, i=n par k=1. Baaki sab pyramid wala hi formula hai, bas ab k use ho raha hai i ki jagah.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const k=n-i+1, sp=n-k, st=2*k-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`k=${k}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st6", title:"Hourglass Pattern",
+  formula:"Upar: Inverted Pyramid &nbsp;|&nbsp; Neeche: Pyramid (i=2..n)",
+  code:`n=int(input("Enter the number of rows: "))
+# upper half (inverted pyramid)
+for k in range(1, n + 1):
+    i = n - k + 1
+    for j in range(n - i):
+        print(" ", end="")
+    for l in range(2 * i - 1):
+        print("*", end="")
+    print()
+# lower half (pyramid) — start from 2,
+# row 1 already printed in upper half
+for i in range(2, n + 1):
+    for j in range(n - i):
+        print(" ", end="")
+    for k in range(2 * i - 1):
+        print("*", end="")
+    print()`,
+  explain:`Diamond ka ulta version — Inverted Pyramid (wide se narrow) + Pyramid (narrow se wide). Yahan bhi wahi overlap-avoid trick: lower half <b>i=2</b> se shuru hota hai kyunki sabse narrow row (1 star wali) upper half mein already aa chuki hai.`,
+  rows(n){ let out=[]; for(let k=1;k<=n;k++){ const i=n-k+1, sp=n-i, st=2*i-1; out.push({i:`k${k}`, line:rep(' ',sp)+rep('*',st), info:`(top) i=${i}, spaces=${sp}, stars=${st}`}); }
+    for(let i=2;i<=n;i++){ const sp=n-i, st=2*i-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`(bottom) spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st7", title:"Inverted Right Angle Triangle",
+  formula:"k → <span class='j'>1..n</span>, i = n − k + 1 &nbsp;|&nbsp; stars = i",
+  code:`n=int(input("Enter the number of rows: "))
+for k in range(1, n + 1):       # k forward chalta hai
+    i = n - k + 1                # reverse indexing
+    for j in range(i):
+        print("*", end="")
+    print()`,
+  explain:`Right Angle Triangle ka ulta — bina spaces ke, stars ghatte jaate hain. Trick wahi hai jo Inverted Pyramid mein thi: <b>k</b> forward chalta hai (1→n) but uske through <b>i</b> ko reverse kar diya (n→1), aur stars = i.`,
+  rows(n){ let out=[]; for(let k=1;k<=n;k++){ const i=n-k+1; out.push({i:`k${k}`, line:rep('*',i), info:`i=${i} → ${i} star(s)`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st8", title:"Inverted Left Angle Triangle",
+  formula:"k → <span class='j'>1..n</span>, i = n − k + 1 &nbsp;|&nbsp; spaces = n−i, stars = i",
+  code:`n=int(input("Enter the number of rows: "))
+for k in range(1, n + 1):
+    i = n - k + 1
+    for j in range(n - i):       # spaces
+        print(" ", end="")
+    for l in range(i):           # stars
+        print("*", end="")
+    print()`,
+  explain:`⚠️ Code chala ke dekha (n=5) — actual output hota hai stars <b>5 → 4 → 3 → 2 → 1</b> (right-aligned, ghatta hua triangle), kyunki k=1 par i=n (sabse zyada stars) milta hai. Niche "PDF mismatch" note mein poora detail hai — apni copy mein yeh galti zaroor theek kar lena.`,
+  warn:`Tumhare PDF mein iska "output" example <b>ulta likha hua hai</b> — usme dikhaya gaya hai ki k=1 par sirf 1 star aur spaces=4 (matlab chhoti row pehle aati hai, dheere dheere badhti hai). Lekin jo code diya gaya hai usko literally chalane par bilkul opposite hota hai: <b>k=1 par poori 5-star row pehle aati hai, fir ghatte hue 4,3,2,1</b>. (Wajah: range(n-i) jab i=n hota hai toh 0 spaces deta hai, na ki 4.) Neeche wala output asli code ka sahi result hai — exam mein wahi likhna jo code se aata hai, PDF ka likha hua trace nahi.`,
+  rows(n){ let out=[]; for(let k=1;k<=n;k++){ const i=n-k+1, sp=n-i; out.push({i:`k${k}`, line:rep(' ',sp)+rep('*',i), info:`i=${i}, spaces=${sp}, stars=${i}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st9", title:"Mirror of Right Angle",
+  same:"Code bilkul Inverted Left Angle Triangle jaisa hi hai (copy-paste).",
+  formula:"k → <span class='j'>1..n</span>, i = n − k + 1 &nbsp;|&nbsp; spaces = n−i, stars = i",
+  code:`n=int(input("Enter the number of rows: "))
+for k in range(1, n + 1):
+    i = n - k + 1
+    for j in range(n - i):
+        print(" ", end="")
+    for l in range(i):
+        print("*", end="")
+    print()`,
+  explain:`Yeh pattern code-wise <b>hubahu Inverted Left Angle Triangle</b> hai — same formula, same loops. PDF mein dono jagah same code likha gaya hai, isliye yahan bhi wahi (5,4,3,2,1 right-aligned) output aayega, ulta-growing wala nahi.`,
+  warn:`Isi wajah se yahan bhi PDF ka diya hua "output" example match nahi karta — Inverted Left Angle Triangle wali galti yahan bhi copy ho gayi hai.`,
+  rows(n){ let out=[]; for(let k=1;k<=n;k++){ const i=n-k+1, sp=n-i; out.push({i:`k${k}`, line:rep(' ',sp)+rep('*',i), info:`i=${i}, spaces=${sp}, stars=${i}`}); } return out; }
+},
+{
+  cat:"Star Patterns", id:"st10", title:"Mirror of Left Angle",
+  formula:"stars = k &nbsp;|&nbsp; trailing spaces = n−k (invisible)",
+  code:`n=int(input("Enter the number of rows: "))
+for k in range(1, n + 1):
+    for j in range(k):
+        print("*", end="")
+    for l in range(n - k):
+        print(" ", end="")
+    print()`,
+  explain:`Yahan stars <b>pehle</b> print hote hain (left-aligned, increasing), fir spaces baad mein — wo spaces sirf line ke end mein hain isliye screen par dikhte nahi.`,
+  warn:`PDF mein title hai "Same as Inverted Right Angle Triangle" — yeh <b>galat label</b> hai. Trailing spaces ignore karke dekho toh yeh output hai <b>* → ** → *** → **** → *****</b> (badhta hua), jo asal mein <b>pehle wale "Right Angle Triangle"</b> (pattern #1) jaisa hai — Inverted Right Angle Triangle (#7) toh ghatta hua hai, opposite direction. Apne notes mein yeh correction likh lena.`,
+  rows(n){ let out=[]; for(let k=1;k<=n;k++){ out.push({i:`k${k}`, line:rep('*',k)+rep(' ',n-k), info:`stars=${k}, trailing spaces=${n-k}`}); } return out; }
+},
+
+/* ---------------- NUMBER PATTERNS ---------------- */
+{
+  cat:"Number Patterns", id:"nu1", title:"A. Row Number Repeated (1 / 22 / 333)",
+  formula:"digit = <span class='i'>i</span>, count = <span class='i'>i</span>",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(i):
+        print(i, end="")
+    print()`,
+  explain:`Right Angle Triangle jaisa hi loop, bas <b>"*" ki jagah i print ho raha hai</b>. j sirf counter hai (0 se i-1), khud i ki value print hoti hai, j ki nahi.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ out.push({i, line:rep(i.toString(),i), info:`digit=${i}, count=${i}`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu2", title:"B. Counting Up (1 / 12 / 123)",
+  formula:"j → <span class='j'>1..i</span>, print j",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        print(j, end="")
+    print()`,
+  explain:`Yahan farak hai — pichle pattern mein har baar <b>i</b> print ho raha tha (fixed value, repeated), is baar <b>j</b> print ho raha hai (changing value, sequence). Yehi farak samajhna important hai: "repeat" vs "sequence".`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=i;j++)s+=j; out.push({i, line:s, info:`j=1..${i} (sequence)`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu3", title:"C. Decreasing Repeat (11111 / 2222 / 333)",
+  formula:"digit = <span class='i'>i</span>, count = n−<span class='i'>i</span>+1",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i + 1):
+        print(i, end="")
+    print()`,
+  explain:`Digit row-number ke hisaab se badhta hai (1,2,3...) lekin <b>count ghatta jaata hai</b> (n-i+1). Yeh "Left-Triangle-style count formula" hai jo aage bhi repeat hoga.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const c=n-i+1; out.push({i, line:rep(i.toString(),c), info:`digit=${i}, count=${c}`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu4", title:"D. Fixed Digit Decreasing (5555 / 555 / 55)",
+  formula:"digit = n (fixed), count = n−<span class='i'>i</span>+1",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i + 1):
+        print(n, end="")
+    print()`,
+  explain:`Pichle wale jaisa hi count-formula, par ab digit <b>hamesha n hi</b> rehta hai (kabhi badalta nahi) — sirf uski ginti ghatti hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const c=n-i+1; out.push({i, line:rep(n.toString(),c), info:`digit=${n}, count=${c}`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu5", title:"E. Both Digit & Count Decreasing (5555/333/1)",
+  formula:"val = n−<span class='i'>i</span>+1, digit = val, count = val",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = n - i + 1
+    for j in range(val):
+        print(val, end="")
+    print()`,
+  explain:`Pattern A (digit=i,count=i) ka reverse-indexed version — pehle <b>val = n-i+1</b> nikalo, fir wahi val digit bhi hai aur count bhi. Single variable do jagah use ho raha hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const v=n-i+1; out.push({i, line:rep(v.toString(),v), info:`val=${v} (digit & count)`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu6", title:"F. Odd Digits (1/33/555/7777)",
+  formula:"val = 2<span class='i'>i</span>−1, count = <span class='i'>i</span>",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = 2 * i - 1
+    for j in range(i):
+        print(val, end="")
+    print()`,
+  explain:`Digit odd number hai (1,3,5,7...) jaisa Pyramid mein stars the, lekin <b>count = i</b> hai (na ki 2i-1) — yeh confuse karne wali baat hai, isliye dhyan se dekho: row length 1,2,3,4,5 hi badhti hai, sirf jo digit print ho raha hai wo odd hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const v=2*i-1; out.push({i, line:rep(v.toString(),i), info:`val=${v}, count=${i}`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu7", title:"G. Countdown Sequence (4321/321/21/1)",
+  formula:"j → n−<span class='i'>i</span>+1 down to 1",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i + 1, 0, -1):  # reverse counting
+        print(j, end="")
+    print()`,
+  explain:`Yahan range() ka <b>teesra argument -1</b> use hua hai — matlab j ulta ginta hai, starting point se 1 tak. Starting point row ke hisaab se ghatta hai (n-i+1).`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=n-i+1;j>=1;j--)s+=j; out.push({i, line:s, info:`j: ${n-i+1}→1 (reverse)`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu8", title:"H. Full Row Every Time (1234/1234)",
+  formula:"j → <span class='j'>1..n</span> (fixed) — har row mein same",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, n + 1):       # n fixed hai, i nahi
+        print(j, end="")
+    print()`,
+  explain:`Inner loop mein <b>i ka koi use nahi</b> — range hamesha 1 se n tak fixed hai, isliye har row identical print hoti hai. Outer loop ka kaam sirf "kitni baar repeat karna hai" decide karna hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=n;j++)s+=j; out.push({i, line:s, info:`j=1..${n} (same every row)`}); } return out; }
+},
+{
+  cat:"Number Patterns", id:"nu9", title:"I. Multiplication (1/24/369/481216)",
+  formula:"j → <span class='j'>1..i</span>, print (i × j)",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        print(i * j, end="")     # product of row & column
+    print()`,
+  explain:`Sabse interesting wala — printed value <b>i × j</b> hai (table/multiplication jaisa). Row i mein, har column j ke liye us row ka multiplication-table value print hota hai.`,
+  warn:`Notice karo — code mein <code>print(i*j, end="")</code> hai, <b>beech mein koi space nahi</b>. PDF ke example output mein spaces dikhaye gaye hain ("5 10 15 20 25") sirf padhne mein aasani ke liye, lekin <b>real program output bina space ke chipka hua aayega</b>: "510152025". Neeche wala live output yehi asli (no-space) version dikha raha hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; let parts=[]; for(let j=1;j<=i;j++){s+=(i*j); parts.push(i*j);} out.push({i, line:s, info:`i×j → ${parts.join(',')}`}); } return out; }
+},
+
+/* ---------------- ALPHABET PATTERNS ---------------- */
+{
+  cat:"Alphabet Patterns", id:"al1", title:"A. Letter Repeated (A/BB/CCC)",
+  formula:"char = chr(64+<span class='i'>i</span>), count = <span class='i'>i</span>",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = chr(64 + i)
+    for j in range(i):
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern A ka hi alphabet version — bas digit ki jagah <b>chr(64+i)</b> use kiya hai. chr(65)='A', chr(66)='B'... isliye 64+i karne se row-number letter mein convert ho jata hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ out.push({i, line:rep(A(i),i), info:`char=${A(i)}, count=${i}`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al2", title:"B. Sequence (A/AB/ABC)",
+  formula:"j → <span class='j'>1..i</span>, char = chr(64+j)",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        val = chr(64 + j)
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern B (counting up) ka alphabet twin. j badhta jaata hai 1 se i tak aur har step par naya letter milta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=i;j++)s+=A(j); out.push({i, line:s, info:`j=1..${i} → letters`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al3", title:"C. Decreasing Repeat (AAAAA/BBBB)",
+  formula:"char = chr(64+<span class='i'>i</span>), count = n−<span class='i'>i</span>+1",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = chr(64 + i)
+    for j in range(n - i + 1):
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern C jaisa hi — letter row ke hisaab badalta hai (A,B,C...) but count ghatta jaata hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const c=n-i+1; out.push({i, line:rep(A(i),c), info:`char=${A(i)}, count=${c}`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al4", title:"D. Fixed Letter Decreasing (EEEE/EEE/EE/E)",
+  formula:"char = chr(64+n) fixed, count = n−<span class='i'>i</span>+1",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = chr(64 + n)
+    for j in range(n - i + 1):
+        print(val, end="")
+    print()`,
+  explain:`Letter hamesha <b>last letter (chr(64+n))</b> hi rehta hai, sirf count ghatta hai. n=5 ke liye hamesha 'E' print hoga.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const c=n-i+1; out.push({i, line:rep(A(n),c), info:`char=${A(n)}, count=${c}`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al5", title:"E. Both Decreasing (EEEE/DDD/CC/B/A)",
+  formula:"val = n−<span class='i'>i</span>+1, char = chr(64+val), count = val",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = chr(64 + n - i + 1)
+    for j in range(n - i + 1):
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern E ka alphabet version — letter aur count dono ek hi reverse-indexed value (n-i+1) se nikalte hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const v=n-i+1; out.push({i, line:rep(A(v),v), info:`val=${v} → char=${A(v)}, count=${v}`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al6", title:"F. Odd-Index Letters (A/CC/EEE/GGGG)",
+  formula:"char = chr(64+2<span class='i'>i</span>−1), count = <span class='i'>i</span>",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    val = chr(64 + 2 * i - 1)
+    for j in range(i):
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern F jaisa structure — odd-positioned letter (A, C, E, G...) milta hai 2i-1 se, par count sirf i hai.`,
+  warn:`PDF mein iska <b>title/shape galat diya hai</b> — title mein dikhaya "A / CCC / EEEEE / GGGGGGG" (lengths 1,3,5,7 = 2i-1 jitni baar) lekin niche diya gaya <b>code <code>for j in range(i)</code> use karta hai</b>, jisse count sirf i hota hai. Actual code se output aayega: <b>A / CC / EEE / GGGG / IIIII</b> (lengths 1,2,3,4,5) — yehi neeche live output mein dikh raha hai. Agar tumhe title wala bada pattern chahiye, toh code mein <code>range(i)</code> ko <code>range(2*i-1)</code> karna padega.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const c=2*i-1; out.push({i, line:rep(A(c),i), info:`char=${A(c)}, count=${i}`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al7", title:"G. Countdown Letters (EDCBA/DCBA/CBA)",
+  formula:"j → n−<span class='i'>i</span>+1 down to 1, char = chr(64+j)",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(n - i + 1, 0, -1):
+        val = chr(64 + j)
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern G ka twin — j ulta ginta hai, har step ka letter version print hota hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=n-i+1;j>=1;j--)s+=A(j); out.push({i, line:s, info:`j: ${n-i+1}→1 → letters`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al8", title:"H. Full Row Every Time (ABCDE/ABCDE)",
+  formula:"j → <span class='j'>1..n</span> (fixed), char = chr(64+j)",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, n + 1):
+        val = chr(64 + j)
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern H jaisa — inner range fixed (1 to n), i sirf repeat-count control karta hai, content har baar same.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=n;j++)s+=A(j); out.push({i, line:s, info:`j=1..${n} → same every row`}); } return out; }
+},
+{
+  cat:"Alphabet Patterns", id:"al9", title:"I. Multiplication Letters (A/BD/CFI)",
+  formula:"j → <span class='j'>1..i</span>, char = chr(64 + <span class='i'>i</span>×j)",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        val = chr(64 + i * j)
+        print(val, end="")
+    print()`,
+  explain:`Number Pattern I (i×j) ka letter version — same multiplication-table idea, bas number ko letter mein convert kiya gaya hai.`,
+  warn:`Dhyan rahe — chr() sirf 1-26 tak hi A-Z deta hai. Agar n bada loge (jaise n=7), toh i×j 26 se zyada ho sakta hai aur chr() ek ajeeb (non-letter) character de dega. Is widget mein n≤9 tak hi safe hai is pattern ke liye agar i×j≤26 rahe — neeche slider use karke khud test kar lo, jahan letters ajeeb dikhne lagein wahi limit hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; let parts=[]; for(let j=1;j<=i;j++){const p=i*j; parts.push(p<=26?A(p):'?'); s+= (p<=26? A(p) : '?');} out.push({i, line:s, info:`i×j → ${parts.join(',')}`}); } return out; }
+},
+
+/* ---------------- SPECIAL ---------------- */
+{
+  cat:"Special Patterns", id:"sp1", title:"Continuous Counting Triangle (1/234/56789)",
+  formula:"count per row = 2<span class='i'>i</span>−1, num chalta rehta hai aage",
+  code:`n = int(input("Enter the number of rows: "))
+num = 1                      # global counter, kabhi reset nahi hota
+for i in range(1, n + 1):
+    for j in range(1, 2 * i):     # (2i-1) times
+        print(num, end="")
+        num += 1
+    print()`,
+  explain:`Pyramid jaisi ginti (1,3,5,7,9 numbers per row) hai, lekin star ki jagah ek <b>running counter "num"</b> print ho raha hai jo loop ke bahar define hua hai — isliye row khatam hone par bhi wo reset nahi hota, agli row usi se aage chalta hai.`,
+  warn:`PDF ke is pattern ka "output" example mein <b>ek number missing hai</b> — unka row 4 sirf 6 numbers dikhata hai (10 se 15 tak) jabki <code>range(1, 2*4)</code> se 7 iterations milni chahiye (count = 2×4−1 = 7), matlab 10 se 16 tak. Isi wajah se unka row 5, 16 se shuru hone ke bajaye 17 se shuru hona chahiye, aur 25 tak jana chahiye (na ki 24 tak — kyunki total numbers = 1+3+5+7+9 = 25). Neeche live output sahi (recalculated) version hai.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ let s=''; let start=num; let cnt=2*i-1; for(let j=1;j<2*i;j++){s+=num;num++;} out.push({i, line:s, info:`${cnt} nums, ${start}→${num-1}`}); } return out; }
+},
+{
+  cat:"Special Patterns", id:"sp2", title:"Open Box / Star Gap Pattern",
+  formula:"left = <span class='i'>i</span>, gap = 2(n−<span class='i'>i</span>), right = <span class='i'>i</span>",
+  code:`n=int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(i):                  # left stars
+        print("*", end="")
+    for k in range(2 * (n - i)):        # middle spaces
+        print(" ", end="")
+    for l in range(i):                  # right stars
+        print("*", end="")
+    print()`,
+  explain:`Teen segments ek hi row mein — left stars, beech mein gap, right stars. Jaise jaise i badhta hai, gap formula <b>2(n-i)</b> ghatta jaata hai, aakhri row (i=n) mein gap 0 ho jaata hai aur dono taraf ke stars aapas mein mil ke ek solid line ban jaate hain — ek "V" jaisa kone wala box.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const gap=2*(n-i); out.push({i, line:rep('*',i)+rep(' ',gap)+rep('*',i), info:`left=${i}, gap=${gap}, right=${i}`}); } return out; }
+},
+
+/* ================================================================
+   60 MORE PATTERNS — from "BASIC PATTERN QUESTIONS" PDF
+   ================================================================ */
+
+/* ---------------- BASIC STAR PATTERNS (1-10) ---------------- */
+{
+  cat:"Basic Star Patterns", id:"bs1", title:"01. Square of *",
+  formula:"rows = n, cols = n &nbsp;(<span class='i'>i</span>, <span class='j'>j</span> sirf counters hain)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(n):
+        print('*', end='')
+    print()`,
+  explain:`Sabse basic 2D shape — n×n grid, har cell mein '*'. <b>i</b> aur <b>j</b> sirf position track karte hain, unki value kabhi print nahi hoti.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; out.push({i, line:rep('*',n), info:`py i=${i} → ${n} stars`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs2", title:"02. Right-angled Triangle (Left-aligned)",
+  same:"Code bilkul Star Patterns → Right Angle Triangle (st1) jaisa hi hai, bas variable ka naam 'rows' hai.",
+  formula:"stars = <span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(i):
+        print('*', end='')
+    print()`,
+  explain:`Classic formula — row number = stars ki ginti.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ out.push({i, line:rep('*',i), info:`stars=${i}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs3", title:"03. Right-angled Triangle (Right-aligned)",
+  same:"Code bilkul Star Patterns → Left Angle Triangle (st2) jaisa hi hai.",
+  formula:"spaces = rows−<span class='i'>i</span>, stars = <span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(i):
+        print('*', end='')
+    print()`,
+  explain:`Triangle ko right side align karne ke liye pehle spaces print karo, fir stars — spaces ghatti hain, stars badhte hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; out.push({i, line:rep(' ',sp)+rep('*',i), info:`spaces=${sp}, stars=${i}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs4", title:"04. Inverted Triangle (Left-aligned)",
+  formula:"py <span class='i'>i</span>=0..rows−1 &nbsp;|&nbsp; stars = rows−<span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(rows - i):
+        print('*', end='')
+    print()`,
+  explain:`i is baar 0 se shuru hota hai (range(rows), na ki range(1,rows+1)) — isliye stars = rows−i seedha 5,4,3,2,1 deta hai, bina kisi +1 ke.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, st=n-i; out.push({i, line:rep('*',st), info:`py i=${i}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs5", title:"05. Inverted Triangle (Right-aligned)",
+  formula:"py <span class='i'>i</span>=0..rows−1 &nbsp;|&nbsp; spaces=<span class='i'>i</span>, stars=rows−<span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(i):
+        print(' ', end='')
+    for j in range(rows - i):
+        print('*', end='')
+    print()`,
+  explain:`Pichle wale (04) jaisa hi ghatta hua triangle, bas right-aligned — spaces badhte jaate hain (i), stars ghatte jaate hain (rows−i).`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=i, st=n-i; out.push({i, line:rep(' ',sp)+rep('*',st), info:`py i=${i}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs6", title:"06. Pyramid",
+  same:"Result Star Patterns → Pyramid Pattern (st3) jaisa hi, bas i 0-indexed formula se.",
+  formula:"py <span class='i'>i</span>=0..rows−1 &nbsp;|&nbsp; spaces=rows−<span class='i'>i</span>−1, stars=2<span class='i'>i</span>+1",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(rows - i - 1):
+        print(' ', end='')
+    for j in range(2 * i + 1):
+        print('*', end='')
+    print()`,
+  explain:`0-indexed version of pyramid — formula thoda alag dikhta hai (rows−i−1, 2i+1) lekin shape exactly wahi hai jo st3 mein tha.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=n-i-1, st=2*i+1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`py i=${i}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs7", title:"07. Inverted Pyramid",
+  same:"Result Star Patterns → Inverted Pyramid (st5) jaisa hi, bas 0-indexed formula se.",
+  formula:"py <span class='i'>i</span>=0..rows−1 &nbsp;|&nbsp; spaces=<span class='i'>i</span>, stars=2(rows−<span class='i'>i</span>)−1",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(i):
+        print(' ', end='')
+    for j in range(2 * (rows - i) - 1):
+        print('*', end='')
+    print()`,
+  explain:`Pyramid ka ulta — sabse wide row sabse pehle (i=0 par spaces=0, stars=2×rows−1).`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=i, st=2*(n-i)-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`py i=${i}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs8", title:"08. Hollow Square",
+  formula:"agar border (<span class='i'>i</span>==0/n−1 ya <span class='j'>j</span>==0/n−1) → '*', warna space",
+  code:`n = int(input('Enter the size of the square: '))
+for i in range(n):
+    for j in range(n):
+        if i == 0 or i == n-1 or j == 0 or j == n-1:
+            print('*', end=' ')
+        else:
+            print(' ', end=' ')
+    print()`,
+  explain:`Pehli baar pattern ke andar <b>if-else</b> use hota hai — agar current cell border par hai (top/bottom row ya left/right column) toh '*', warna sirf space. Yehi trick aage saari "hollow" shapes ka base hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++)parts.push((i===0||i===n-1||j===0||j===n-1)?'*':' '); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, border row? ${i===0||i===n-1}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs9", title:"09. Hollow Right Triangle",
+  formula:"<span class='j'>j</span>==1 ya <span class='j'>j</span>==<span class='i'>i</span> ya <span class='i'>i</span>==rows → '*', warna space",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(1, i + 1):
+        if j == 1 or j == i or i == rows:
+            print('*', end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`Triangle ka sirf outline (left edge, right edge, aur last row poori bhari hui) — beech ka hissa hollow rehta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=i;j++) s+=(j===1||j===i||i===n)?'*':' '; out.push({i, line:s, info:`edges + last row solid, n=${n}`}); } return out; }
+},
+{
+  cat:"Basic Star Patterns", id:"bs10", title:"10. Diamond",
+  same:"Result Star Patterns → Diamond Pattern (st4) jaisa hi, bas 0-indexed loops ke saath.",
+  formula:"Top: Pyramid (0-indexed) &nbsp;|&nbsp; Bottom: spaces=<span class='i'>i</span>, stars=2(rows−<span class='i'>i</span>)−1",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(rows - i - 1):
+        print(' ', end='')
+    for j in range(2 * i + 1):
+        print('*', end='')
+    print()
+for i in range(1, rows):
+    for j in range(i):
+        print(' ', end='')
+    for j in range(2 * (rows - i) - 1):
+        print('*', end='')
+    print()`,
+  explain:`Diamond = Pyramid (top loop, i=0..rows−1) + uska ulta (bottom loop, i=1..rows−1) — bottom <b>1 se</b> shuru hota hai taaki widest row do baar print na ho.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=n-i-1, st=2*i+1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`(top) py i=${i}, spaces=${sp}, stars=${st}`}); }
+    for(let i=1;i<n;i++){ const sp=i, st=2*(n-i)-1; out.push({i:`${i}'`, line:rep(' ',sp)+rep('*',st), info:`(bottom) py i=${i}, spaces=${sp}, stars=${st}`}); } return out; }
+},
+
+/* ---------------- BASIC NUMBER PATTERNS (11-20) ---------------- */
+{
+  cat:"Basic Number Patterns", id:"bn1", title:"11. Right Triangle of Numbers",
+  same:"Number Patterns → B (nu2) jaisa hi, bas end=' ' use hua hai isliye space-separated dikhta hai.",
+  formula:"<span class='j'>j</span> → 1..<span class='i'>i</span>, print <span class='j'>j</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(1, i + 1):
+        print(j, end=' ')
+    print()`,
+  explain:`Counting-up wala pattern, bas yahan output mein numbers ke beech ek space dikhega kyunki end=' ' hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push(j); out.push({i, line:parts.join(' ')+' ', info:`j=1..${i}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn2", title:"12. Same Number Per Row",
+  same:"Number Patterns → A (nu1) jaisa hi idea, bas end=' ' ki wajah se space-separated hai.",
+  formula:"digit = <span class='i'>i</span>, count = <span class='i'>i</span>",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(i):
+        print(i, end=' ')
+    print()`,
+  explain:`Row number hi repeat hota hai i baar, space ke saath.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=Array(i).fill(i); out.push({i, line:parts.join(' ')+' ', info:`digit=${i}, count=${i}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn3", title:"13. Floyd's Triangle",
+  formula:"running counter <code>num</code> &nbsp;|&nbsp; count = <span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+num = 1
+for i in range(1, rows + 1):
+    for j in range(i):
+        print(num, end=' ')
+        num = num + 1
+    print()`,
+  explain:`Special Patterns wale "Continuous Counting" idea jaisa — global counter <code>num</code> loop ke bahar define hota hai aur kabhi reset nahi hota, isliye numbers row-se-row continuously badhte hain.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ let parts=[]; const start=num; for(let j=0;j<i;j++){parts.push(num); num++;} out.push({i, line:parts.join(' ')+' ', info:`count=${i}, nums ${start}-${num-1}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn4", title:"14. Incrementing Numbers Across Rows",
+  same:"PDF khud kehta hai — yeh Floyd's Triangle (Pattern 13) jaisa hi code aur output hai.",
+  formula:"running counter <code>num</code> (Floyd's Triangle jaisa)",
+  code:`# Same logic as Floyd's Triangle (Pattern 13)
+rows = int(input('Enter the number of rows: '))
+num = 1
+for i in range(1, rows + 1):
+    for j in range(i):
+        print(num, end=' ')
+        num = num + 1
+    print()`,
+  explain:`Bilkul copy-paste — naam alag hai, code aur output same hai jo Floyd's Triangle (bn3) ka tha.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ let parts=[]; const start=num; for(let j=0;j<i;j++){parts.push(num); num++;} out.push({i, line:parts.join(' ')+' ', info:`count=${i}, nums ${start}-${num-1}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn5", title:"15. Decrementing Numbers Per Row",
+  formula:"py <span class='i'>i</span>=0..n−1, count=n−<span class='i'>i</span> &nbsp;|&nbsp; print count−<span class='j'>j</span>",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    count = n - i
+    for j in range(count):
+        print(count - j, end=' ')
+    print()`,
+  explain:`Har row apne hi <code>count</code> se ulta-counting karti hai (count, count−1, ..., 1) — pehli row sabse lambi, har agli chhoti.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, count=n-i; let parts=[]; for(let j=0;j<count;j++)parts.push(count-j); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, count=${count}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn6", title:"16. Even Numbers Triangle",
+  formula:"<span class='j'>j</span> → 1..<span class='i'>i</span>, print 2×<span class='j'>j</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(1, i + 1):
+        print(j * 2, end=' ')
+    print()`,
+  explain:`Counting-up triangle jaisa hi (bn1), bas har value ko 2 se multiply kar diya — sirf even numbers (2,4,6,8...) dikhte hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push(j*2); out.push({i, line:parts.join(' ')+' ', info:`j=1..${i} ×2`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn7", title:"17. Odd Numbers Triangle",
+  formula:"har row ka apna <code>num</code>=1 start, +2 har step",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    num = 1
+    for j in range(i):
+        print(num, end=' ')
+        num = num + 2
+    print()`,
+  explain:`Floyd's Triangle (bn3) se farak — yahan <code>num</code> har row par <b>fresh 1 se reset</b> hota hai (loop ke andar define), isliye har row apna odd-sequence (1,3,5,7...) se shuru hoti hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let num=1; let parts=[]; for(let j=0;j<i;j++){parts.push(num); num+=2;} out.push({i, line:parts.join(' ')+' ', info:`row's own num: 1,3,5...`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn8", title:"18. Row Number Repeated",
+  same:"PDF khud kehta hai — yeh Pattern 12 (Same Number Per Row) jaisa hi hai.",
+  formula:"digit = <span class='i'>i</span>, count = <span class='i'>i</span>",
+  code:`# Same logic as Pattern 12 (Same Number Per Row)
+n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(i):
+        print(i, end=' ')
+    print()`,
+  explain:`Bilkul Pattern 12 (bn2) jaisa hi — row number i baar repeat hota hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=Array(i).fill(i); out.push({i, line:parts.join(' ')+' ', info:`digit=${i}, count=${i}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn9", title:"19. Decreasing Numbers from n",
+  formula:"py <span class='i'>i</span>=0..n−1, count=n−<span class='i'>i</span> &nbsp;|&nbsp; print n−<span class='j'>j</span>",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    count = n - i
+    for j in range(count):
+        print(n - j, end=' ')
+    print()`,
+  explain:`Pichle wale (bn5) se farak — yahan hamesha <b>n se start</b> hota hai (n−j), sirf row chhoti hoti jaati hai (count ghatta) lekin starting digit hamesha n hi rehta hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, count=n-i; let parts=[]; for(let j=0;j<count;j++)parts.push(n-j); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, count=${count}, starts at n=${n}`}); } return out; }
+},
+{
+  cat:"Basic Number Patterns", id:"bn10", title:"20. Square with Consecutive Numbers",
+  formula:"running counter <code>num</code>, n×n grid",
+  code:`n = int(input('Enter the number of rows: '))
+num = 1
+for i in range(n):
+    for j in range(n):
+        print(num, end=' ')
+        num = num + 1
+    print()`,
+  explain:`Hollow Square (bs8) jaisa hi n×n grid, lekin yahan har cell mein ek naya, kabhi-na-rukne wala running number print hota hai — 1 se n² tak.`,
+  rows(n){ let out=[]; let num=1; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++){parts.push(num); num++;} out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, running 1..${n*n}`}); } return out; }
+},
+
+/* ---------------- BASIC ALPHABET PATTERNS (21-30) ---------------- */
+{
+  cat:"Basic Alphabet Patterns", id:"ba1", title:"21. Alphabet Triangle",
+  same:"Alphabet Patterns → B (al2) jaisa hi, bas end=' ' spacing ke saath.",
+  formula:"<span class='j'>j</span> → 1..<span class='i'>i</span>, char = chr(64+<span class='j'>j</span>)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        print(chr(64 + j), end=' ')
+    print()`,
+  explain:`A,B,C... ki sequence har row mein i tak badhti hai, space-separated.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push(A(j)); out.push({i, line:parts.join(' ')+' ', info:`j=1..${i} → letters`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba2", title:"22. Same Letter Per Row",
+  same:"Alphabet Patterns → A (al1) jaisa hi idea, end=' ' ke saath.",
+  formula:"letter = chr(64+<span class='i'>i</span>), count=<span class='i'>i</span>",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    letter = chr(64 + i)
+    for j in range(i):
+        print(letter, end=' ')
+    print()`,
+  explain:`Har row ka apna letter hai (A,B,C...), aur wo letter i baar repeat hota hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const letter=A(i); let parts=Array(i).fill(letter); out.push({i, line:parts.join(' ')+' ', info:`letter=${letter}, count=${i}`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba3", title:"23. Consecutive Letters Triangle",
+  formula:"running counter <code>ch</code> (ord), increments har print par",
+  code:`rows = int(input('Enter the number of rows: '))
+ch = ord('A')
+for i in range(1, rows + 1):
+    for j in range(i):
+        print(chr(ch), end=' ')
+        ch = ch + 1
+    print()`,
+  explain:`Floyd's Triangle (bn3) ka letter version — global counter <code>ch</code> kabhi reset nahi hota, isliye letters continuously aage badhte hain row-se-row.`,
+  rows(n){ let out=[]; let ch=65; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(String.fromCharCode(ch)); ch++;} out.push({i, line:parts.join(' ')+' ', info:`continuous letters`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba4", title:"24. Reverse Alphabet Triangle",
+  formula:"running counter <code>ch</code> start Z, decrements har print par",
+  code:`rows = int(input('Enter the number of rows: '))
+ch = ord('Z')
+for i in range(1, rows + 1):
+    for j in range(i):
+        print(chr(ch), end=' ')
+        ch = ch - 1
+    print()`,
+  explain:`Pichle wale (ba3) ka mirror — Z se ulta-counting shuru hoti hai, har print par ek letter peeche jaati hai.`,
+  rows(n){ let out=[]; let ch=90; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(String.fromCharCode(ch)); ch--;} out.push({i, line:parts.join(' ')+' ', info:`continuous reverse letters`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba5", title:"25. Pyramid of Alphabets",
+  formula:"py <span class='i'>i</span>=0..rows−1, spaces=2(rows−<span class='i'>i</span>−1), letters A..chr(64+2<span class='i'>i</span>+1)",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range((rows - i - 1) * 2):
+        print(' ', end='')
+    for j in range(2 * i + 1):
+        print(chr(65 + j), end='')
+    print()`,
+  explain:`Pyramid (bs6) jaisa structure, bas stars ki jagah ABCDE... (sequence se letters) print ho rahe hain — spaces ki ginti <b>double</b> hoti hai kyunki letters width-wise stars jaisi hi spacing maintain karte hain.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=(n-i-1)*2; let s=''; for(let j=0;j<=2*i;j++)s+=String.fromCharCode(65+j); out.push({i, line:rep(' ',sp)+s, info:`py i=${i}, spaces=${sp}, letters A..${String.fromCharCode(65+2*i)}`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba6", title:"26. Inverted Triangle of Alphabets",
+  formula:"py <span class='i'>i</span>=0..n−1, count=n−<span class='i'>i</span> &nbsp;|&nbsp; letters A..chr(64+count)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    count = n - i
+    for j in range(1, count + 1):
+        print(chr(64 + j), end='')
+    print()`,
+  explain:`Inverted star triangle (bs4) ka letter version — count ghatta jaata hai, letters bhi usi length tak.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, count=n-i; let s=''; for(let j=1;j<=count;j++)s+=A(j); out.push({i, line:s, info:`py i=${i}, count=${count}`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba7", title:"27. ASCII Character Triangle",
+  formula:"print raw number 65+<span class='j'>j</span> (chr() use nahi hota)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(i + 1):
+        print(65 + j, end=' ')
+    print()`,
+  explain:`Letters ki jagah unke raw ASCII numbers print ho rahe hain — A=65, B=66, C=67... jaisa output dikhta hai numbers ka triangle.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<=i;j++)parts.push(65+j); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, raw ASCII codes`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba8", title:"28. Skipping One Alphabet",
+  formula:"<code>ch += 2</code> har print par, wraparound on overflow",
+  code:`n = int(input('Enter the number of rows: '))
+ch = ord('A')
+for i in range(1, n + 1):
+    for j in range(i):
+        print(chr(ch), end=' ')
+        ch = ch + 2
+        if ch > ord('Z'):
+            ch = ord('A') + (ch - ord('Z')) - 1
+    print()`,
+  explain:`Har letter ke baad <code>ch</code> +2 badhta hai (isliye letters skip hoti hain — A,C,E...), aur jab Z se aage nikal jaaye toh wraparound karke firse A ke paas se chalu ho jaata hai.`,
+  rows(n){ let out=[]; let ch=65; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){ parts.push(String.fromCharCode(ch)); ch+=2; if(ch>90) ch=65+(ch-90)-1; } out.push({i, line:parts.join(' ')+' ', info:`skip-2 with wraparound`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba9", title:"29. Alternating Row Direction",
+  formula:"agar <span class='i'>i</span> even → reverse letters, odd → forward letters",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        for j in range(i):
+            print(chr(64 + i - j), end=' ')
+    else:
+        for j in range(1, i + 1):
+            print(chr(64 + j), end=' ')
+    print()`,
+  explain:`Pehli baar <b>if-else outer loop ke level par</b> hai (inner loop poora hi swap ho jaata hai) — odd rows forward (A,B,C..) chalti hain, even rows reverse (D,C,B,A) chalti hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; if(i%2===0){ for(let j=0;j<i;j++)parts.push(A(i-j)); } else { for(let j=1;j<=i;j++)parts.push(A(j)); } out.push({i, line:parts.join(' ')+' ', info:`${i%2===0?'even → reverse':'odd → forward'}`}); } return out; }
+},
+{
+  cat:"Basic Alphabet Patterns", id:"ba10", title:"30. Mirrored Alphabet Triangle",
+  formula:"py <span class='i'>i</span>=0..n−1, spaces=n−<span class='i'>i</span>−1, letters descending",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(n - i - 1):
+        print(' ', end='')
+    for j in range(i + 1):
+        print(chr(65 + i - j), end=' ')
+    print()`,
+  explain:`Right-aligned hai (spaces pehle), aur har row letters <b>descending</b> order mein print hoti hain — row ka sabse "advanced" letter pehle aata hai, fir ulta A tak.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=n-i-1; let parts=[]; for(let j=0;j<=i;j++)parts.push(String.fromCharCode(65+i-j)); out.push({i, line:rep(' ',sp)+parts.join(' ')+' ', info:`py i=${i}, spaces=${sp}, descending`}); } return out; }
+},
+
+/* ---------------- MIXED & LOGICAL PATTERNS (31-40) ---------------- */
+{
+  cat:"Mixed & Logical Patterns", id:"mx1", title:"31. Checkerboard 1s and 0s",
+  formula:"agar (<span class='i'>i</span>+<span class='j'>j</span>)%2==0 → '1', warna '0'",
+  code:`n = int(input('Enter the size of the checkerboard: '))
+for i in range(n):
+    for j in range(n):
+        if (i + j) % 2 == 0:
+            print('1', end=' ')
+        else:
+            print('0', end=' ')
+    print()`,
+  explain:`Classic checkerboard trick — <code>(i+j)%2</code> alternate karta rehta hai 0 aur 1 ke beech, jisse ek grid mein chess-board jaisa alternating pattern ban jaata hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++)parts.push((i+j)%2===0?'1':'0'); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, (i+j)%2`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx2", title:"32. Alternating Binary Triangle",
+  formula:"Triangle shape + checkerboard logic ek saath",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(i + 1):
+        if (i + j) % 2 == 0:
+            print('1', end=' ')
+        else:
+            print('0', end=' ')
+    print()`,
+  explain:`Checkerboard (mx1) ka triangle version — same <code>(i+j)%2</code> logic, lekin har row ki length sirf i+1 tak hi jaati hai (n tak nahi).`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<=i;j++)parts.push((i+j)%2===0?'1':'0'); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, j=0..${i}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx3", title:"33. Pascal's Triangle",
+  formula:"coef = coef×(<span class='i'>i</span>+1−<span class='j'>j</span>)÷<span class='j'>j</span> (running formula)",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(rows - i):
+        print(' ', end='')
+    coef = 1
+    for j in range(1, i + 2):
+        print(coef, end=' ')
+        coef = coef * (i + 1 - j) // j
+    print()`,
+  explain:`Binomial coefficients factorial use kiye bina nikale jaate hain — har step par <code>coef</code> ek chhoti formula se update hota hai. Isi se 1, 1 1, 1 2 1, 1 3 3 1... banta hai. Leading spaces bhi print hote hain (rows−i), jo isse asal mein ek thoda-sa right-leaning pyramid banate hain — text mein wo whitespace dikhna mushkil hai par code chala ke dekhna.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=n-i; let coef=1; let parts=[]; for(let j=1;j<=i+1;j++){ parts.push(coef); coef=Math.floor(coef*(i+1-j)/j); } out.push({i, line:rep(' ',sp)+parts.join(' ')+' ', info:`py i=${i}, spaces=${sp}, row ${i} coefs`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx4", title:"34. Butterfly Pattern",
+  formula:"left=stars, gap=2(n−<span class='i'>i</span>), right=stars (top); mirror neeche",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(i): print('*', end='')
+    for j in range(2 * (n - i)): print(' ', end='')
+    for j in range(i): print('*', end='')
+    print()
+for i in range(1, n):
+    k = n - i
+    for j in range(k): print('*', end='')
+    for j in range(2 * (n - k)): print(' ', end='')
+    for j in range(k): print('*', end='')
+    print()`,
+  explain:`Special Patterns wale Open Box (sp2) jaisa hi left-gap-right structure, repeat hota hai do baar (badhte wings + ghatte wings) — beech mein ek poori solid row (i=n par gap=0) "butterfly ka jism" ban jaati hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const gap=2*(n-i); out.push({i, line:rep('*',i)+rep(' ',gap)+rep('*',i), info:`(top) left=${i}, gap=${gap}, right=${i}`}); }
+    for(let i=1;i<n;i++){ const k=n-i, gap=2*(n-k); out.push({i:`${i}'`, line:rep('*',k)+rep(' ',gap)+rep('*',k), info:`(bottom) k=${k}, gap=${gap}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx5", title:"35. Hollow Diamond",
+  formula:"agar tip row → 1 star; warna 2 stars + gap (2<span class='i'>i</span>−3 / 2v−3)",
+  code:`n = int(input('Enter the height of the diamond: '))
+for i in range(1, n + 1):
+    for j in range(n - i): print(' ', end='')
+    if i == 1:
+        print('*')
+    else:
+        print('*', end='')
+        for j in range(2 * i - 3): print(' ', end='')
+        print('*')
+for i in range(1, n):
+    v = n - i
+    for j in range(i): print(' ', end='')
+    if v == 1:
+        print('*')
+    else:
+        print('*', end='')
+        for j in range(2 * v - 3): print(' ', end='')
+        print('*')`,
+  explain:`Diamond (st4) ka outline-only version — sirf left aur right edge pe star, beech khali. Tip wali row (jab width=1) special-case hai, sirf ek star.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; let line; if(i===1) line=rep(' ',sp)+'*'; else { const gap=2*i-3; line=rep(' ',sp)+'*'+rep(' ',gap)+'*'; } out.push({i, line, info:`(top) spaces=${sp}`}); }
+    for(let i=1;i<n;i++){ const v=n-i, sp=i; let line; if(v===1) line=rep(' ',sp)+'*'; else { const gap=2*v-3; line=rep(' ',sp)+'*'+rep(' ',gap)+'*'; } out.push({i:`${i}'`, line, info:`(bottom) v=${v}, spaces=${sp}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx6", title:"36. Row Ascending and Descending",
+  formula:"Top: nu2/bn1 jaisa &nbsp;|&nbsp; Bottom: count k=rows−<span class='i'>i</span>, descending",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(1, i + 1):
+        print(j, end=' ')
+    print()
+for i in range(rows):
+    k = rows - i
+    for j in range(k):
+        print(k - j, end=' ')
+    print()`,
+  explain:`Counting-up triangle (top) + Decrementing triangle (bottom, bn5 jaisa) — dono ek hi program mein, ek ke baad ek.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push(j); out.push({i, line:parts.join(' ')+' ', info:`(top) j=1..${i}`}); }
+    for(let idx=0;idx<n;idx++){ const i=idx, k=n-i; let parts=[]; for(let j=0;j<k;j++)parts.push(k-j); out.push({i:`${idx+1}'`, line:parts.join(' ')+' ', info:`(bottom) py i=${i}, k=${k}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx7", title:"37. Sandglass",
+  formula:"Top: spaces=<span class='i'>i</span>, stars=2(n−<span class='i'>i</span>)−1 &nbsp;|&nbsp; Bottom: mirror",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(i): print(' ', end='')
+    for j in range(2 * (n - i) - 1): print('*', end='')
+    print()
+for i in range(1, n):
+    for j in range(n - i - 1): print(' ', end='')
+    for j in range(2 * i + 1): print('*', end='')
+    print()`,
+  explain:`Inverted Pyramid (bs7) + Pyramid (bs6) ek hi program mein — pehle ghatte hue stars (top), fir badhte hue stars (bottom), beech mein ek tang patli "waist" ban jaati hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=i, st=2*(n-i)-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`(top) py i=${i}, spaces=${sp}, stars=${st}`}); }
+    for(let i=1;i<n;i++){ const sp=n-i-1, st=2*i+1; out.push({i:`${i}'`, line:rep(' ',sp)+rep('*',st), info:`(bottom) spaces=${sp}, stars=${st}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx8", title:"38. Pattern with i + j",
+  formula:"<span class='j'>j</span> → 1..<span class='i'>i</span>, print <span class='i'>i</span>+<span class='j'>j</span>",
+  code:`r = int(input('Enter the number of rows: '))
+for i in range(1, r + 1):
+    for j in range(1, i + 1):
+        print(i + j, end=' ')
+    print()`,
+  explain:`Counting-up triangle (bn1) jaisa hi, bas printed value ab <b>i+j</b> hai (row aur column dono ka sum) — isliye numbers thode zyada bade hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push(i+j); out.push({i, line:parts.join(' ')+' ', info:`i+j → ${parts.join(',')}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx9", title:"39. Center-aligned Number Pyramid",
+  formula:"spaces=rows−<span class='i'>i</span> &nbsp;|&nbsp; print <span class='j'>j</span>+<span class='i'>i</span>(<span class='i'>i</span>−1)/2",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(1, i + 1):
+        print(j + (i * (i - 1)) // 2, end=' ')
+    print()`,
+  explain:`Floyd's Triangle jaisa hi number-sequence (1 / 2 3 / 4 5 6...), lekin formula se directly base value nikal li jaati hai (<code>i(i−1)/2</code>) instead of running counter — saath mein leading spaces se right-aligned shape milta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i, base=Math.floor(i*(i-1)/2); let parts=[]; for(let j=1;j<=i;j++)parts.push(j+base); out.push({i, line:rep(' ',sp)+parts.join(' ')+' ', info:`spaces=${sp}, base=${base}`}); } return out; }
+},
+{
+  cat:"Mixed & Logical Patterns", id:"mx10", title:"40. Mirrored Floyd's Triangle",
+  same:"PDF khud kehta hai — yeh Pattern 39 (Center-aligned Pyramid) jaisa hi output hai, bas running counter <code>num</code> use hua hai formula ki jagah.",
+  formula:"spaces=rows−<span class='i'>i</span> &nbsp;|&nbsp; running counter <code>num</code>",
+  code:`rows = int(input('Enter the number of rows: '))
+num = 1
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(i):
+        print(num, end=' ')
+        num = num + 1
+    print()`,
+  explain:`Same output jo mx9 ka tha — bas yahan ek global <code>num</code> counter har step par +1 hota hai, formula (i(i-1)/2) calculate nahi karna padta.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ const sp=n-i; let parts=[]; for(let j=0;j<i;j++){parts.push(num); num++;} out.push({i, line:rep(' ',sp)+parts.join(' ')+' ', info:`spaces=${sp}, running num`}); } return out; }
+},
+
+/* ---------------- ADVANCED STAR PATTERNS (41-45) ---------------- */
+{
+  cat:"Advanced Star Patterns", id:"as1", title:"41. Plus Sign / Cross (+)",
+  formula:"mid = n÷2 &nbsp;|&nbsp; agar <span class='i'>i</span>==mid ya <span class='j'>j</span>==mid → '*'",
+  code:`n = int(input('Enter the size (odd n recommended): '))
+mid = n // 2
+for i in range(n):
+    for j in range(n):
+        if i == mid or j == mid:
+            print('*', end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`Sirf middle row aur middle column par star — baaki sab khali. Odd n (jaise 5) lo taaki "mid" exactly center mein aaye aur cross symmetric lage.`,
+  rows(n){ const mid=Math.floor(n/2); let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let s=''; for(let j=0;j<n;j++)s+=(i===mid||j===mid)?'*':' '; out.push({i, line:s, info:`py i=${i}, mid=${mid}`}); } return out; }
+},
+{
+  cat:"Advanced Star Patterns", id:"as2", title:"42. X Pattern (Diagonal Cross)",
+  formula:"agar <span class='j'>j</span>==<span class='i'>i</span> ya <span class='j'>j</span>==n−1−<span class='i'>i</span> → '*'",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(n):
+        if j == i or j == n - 1 - i:
+            print('*', end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`Dono diagonals pe star — main diagonal (j==i) aur anti-diagonal (j==n−1−i). Beech mein dono mil jaate hain (odd n par) ek hi star banake.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let s=''; for(let j=0;j<n;j++)s+=(j===i||j===n-1-i)?'*':' '; out.push({i, line:s, info:`py i=${i}, diagonals at j=${i},${n-1-i}`}); } return out; }
+},
+{
+  cat:"Advanced Star Patterns", id:"as3", title:"43. Hollow Pyramid",
+  formula:"width=2<span class='i'>i</span>+1 &nbsp;|&nbsp; agar edge ya last row → '*'",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(rows - i - 1):
+        print(' ', end='')
+    for j in range(2 * i + 1):
+        if j == 0 or j == 2 * i or i == rows - 1:
+            print('*', end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`Pyramid (bs6) jaisa shape, par sirf outline — har row ka left/right edge, aur sabse niche wali poori-bharri base row.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=n-i-1, w=2*i+1; let s=''; for(let j=0;j<w;j++)s+=(j===0||j===w-1||i===n-1)?'*':' '; out.push({i, line:rep(' ',sp)+s, info:`py i=${i}, width=${w}`}); } return out; }
+},
+{
+  cat:"Advanced Star Patterns", id:"as4", title:"44. Inverted Hollow Pyramid",
+  formula:"width=2(rows−<span class='i'>i</span>)−1 &nbsp;|&nbsp; agar edge ya top row → '*'",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(rows):
+    for j in range(i):
+        print(' ', end='')
+    for j in range(2 * (rows - i) - 1):
+        if j == 0 or j == 2 * (rows - i) - 2 or i == 0:
+            print('*', end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`Hollow Pyramid (as3) ka ulta — sabse wide row top par hoti hai (poori bhari), neeche sirf outline ghatte hue width ke saath.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=i, w=2*(n-i)-1; let s=''; for(let j=0;j<w;j++)s+=(j===0||j===w-1||i===0)?'*':' '; out.push({i, line:rep(' ',sp)+s, info:`py i=${i}, width=${w}`}); } return out; }
+},
+{
+  cat:"Advanced Star Patterns", id:"as5", title:"45. Parallelogram / Rhombus",
+  formula:"py <span class='i'>i</span>=0..n−1, spaces=<span class='i'>i</span> &nbsp;|&nbsp; stars = n (fixed)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(i):
+        print(' ', end='')
+    for j in range(n):
+        print('*', end='')
+    print()`,
+  explain:`Stars ki ginti hamesha <b>n hi rehti hai</b> (fixed), sirf spaces badhte jaate hain — isliye saari rows shift hoti hui dikhti hain, ek parallelogram/rhombus jaisa slant shape ban jaata hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, sp=i; out.push({i, line:rep(' ',sp)+rep('*',n), info:`py i=${i}, spaces=${sp}, stars=${n} (fixed)`}); } return out; }
+},
+
+/* ---------------- ADVANCED NUMBER PATTERNS (46-52) ---------------- */
+{
+  cat:"Advanced Number Patterns", id:"an1", title:"46. Palindrome Number Triangle (12321...)",
+  formula:"<span class='j'>j</span>→1..<span class='i'>i</span> ascending, fir <span class='i'>i</span>−1 down to 1 descending",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        print(j, end='')
+    for j in range(i - 1):
+        print(i - 1 - j, end='')
+    print()`,
+  explain:`Do hisson mein print hota hai — pehle 1 se i tak chadhte hue (1,2,3..i), fir wapas i−1 se 1 tak utarte hue, bina i ko dohraye. Isi se palindrome (12321) banta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=i;j++)s+=j; for(let j=0;j<i-1;j++)s+=(i-1-j); out.push({i, line:s, info:`up 1..${i}, down ${i-1}..1`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an2", title:"47. Palindrome Number Diamond",
+  formula:"Top: Palindrome Triangle (an1) &nbsp;|&nbsp; Bottom: mirror with k=rows−<span class='i'>i</span>",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(1, i + 1):
+        print(j, end='')
+    for j in range(i - 1):
+        print(i - 1 - j, end='')
+    print()
+for i in range(1, rows):
+    k = rows - i
+    for j in range(i):
+        print(' ', end='')
+    for j in range(1, k + 1):
+        print(j, end='')
+    for j in range(k - 1):
+        print(k - 1 - j, end='')
+    print()`,
+  explain:`Diamond (st4) ki tarah top+bottom mirror structure, bas har row ka content ab Palindrome Triangle (an1) ka formula hai instead of plain stars.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; let s=''; for(let j=1;j<=i;j++)s+=j; for(let j=0;j<i-1;j++)s+=(i-1-j); out.push({i, line:rep(' ',sp)+s, info:`(top) spaces=${sp}`}); }
+    for(let i=1;i<n;i++){ const k=n-i, sp=i; let s=''; for(let j=1;j<=k;j++)s+=j; for(let j=0;j<k-1;j++)s+=(k-1-j); out.push({i:`${i}'`, line:rep(' ',sp)+s, info:`(bottom) k=${k}, spaces=${sp}`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an3", title:"48. Multiplication Table (n × n Grid)",
+  formula:"print <span class='i'>i</span>×<span class='j'>j</span>, end='\\t' (tab)",
+  code:`n = int(input('Enter the size: '))
+for i in range(1, n + 1):
+    for j in range(1, n + 1):
+        print(i * j, end='\\t')
+    print()`,
+  explain:`Standard n×n multiplication table — har cell <code>i×j</code> hai. <code>end='\\t'</code> (tab) use hua hai, isliye single space wale patterns se columns thoda zyada wide-aligned dikhte hain.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=n;j++)parts.push(i*j); out.push({i, line:parts.join('\t'), info:`row ${i} × 1..${n}`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an4", title:"49. Square Numbers Triangle (1,4,9,16...)",
+  formula:"running counter <code>num</code> &nbsp;|&nbsp; print num²",
+  code:`n = int(input('Enter the number of rows: '))
+num = 1
+for i in range(1, n + 1):
+    for j in range(i):
+        print(num * num, end=' ')
+        num = num + 1
+    print()`,
+  explain:`Floyd's Triangle (bn3) jaisa hi running counter, bas print karte waqt usse <b>square</b> kar diya jaata hai (num×num) — isliye 1,4,9,16,25... dikhte hain.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(num*num); num++;} out.push({i, line:parts.join(' ')+' ', info:`squares, num running`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an5", title:"50. Powers of 2 Triangle",
+  formula:"running <code>val</code>=1, doubles har print par",
+  code:`n = int(input('Enter the number of rows: '))
+val = 1
+for i in range(1, n + 1):
+    for j in range(i):
+        print(val, end=' ')
+        val = val * 2
+    print()`,
+  explain:`Har print ke baad <code>val</code> double hota hai — values bahut fast badhte hain (1,2,4,8,16,32...), n=5 ke liye last row tak hi 16384 jaisa 5-digit number aa jaata hai.`,
+  rows(n){ let out=[]; let val=1; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(val); val*=2;} out.push({i, line:parts.join(' ')+' ', info:`val doubles: ${parts.join(',')}`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an6", title:"51. Prime Numbers Triangle",
+  formula:"trial-division se primes generate karo, fir triangle mein distribute karo",
+  code:`n = int(input('Enter the number of rows: '))
+total = n * (n + 1) // 2
+primes = []
+cand = 2
+while len(primes) < total:
+    is_p = True
+    for k in range(2, cand):
+        if cand % k == 0:
+            is_p = False
+    if is_p:
+        primes.append(cand)
+    cand = cand + 1
+idx = 0
+for i in range(1, n + 1):
+    for j in range(i):
+        print(primes[idx], end=' ')
+        idx = idx + 1
+    print()`,
+  explain:`Pehle <b>trial division</b> se ek list banayi jaati hai (har candidate ko 2 se khud-1 tak divide karke check, divisible mila toh prime nahi) — jab tak <code>total = n(n+1)/2</code> primes na mil jaayein. Fir wahi list triangle shape mein distribute hoti hai, Floyd's Triangle jaisa.`,
+  rows(n){ const total=n*(n+1)/2; let primes=[]; let cand=2; while(primes.length<total){ let isP=true; for(let k=2;k<cand;k++){ if(cand%k===0) isP=false; } if(isP) primes.push(cand); cand++; }
+    let out=[]; let idx=0; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(primes[idx]); idx++;} out.push({i, line:parts.join(' ')+' ', info:`primes, total needed=${total}`}); } return out; }
+},
+{
+  cat:"Advanced Number Patterns", id:"an7", title:"52. Fibonacci Triangle",
+  formula:"a,b = 0,1 &nbsp;|&nbsp; fibs.append(a), then a,b = b,a+b",
+  code:`n = int(input('Enter the number of rows: '))
+total = n * (n + 1) // 2
+fibs = []
+a = 0
+b = 1
+for k in range(total):
+    fibs.append(a)
+    temp = a + b
+    a = b
+    b = temp
+idx = 0
+for i in range(1, n + 1):
+    for j in range(i):
+        print(fibs[idx], end=' ')
+        idx = idx + 1
+    print()`,
+  explain:`Prime Triangle (an6) jaisa hi structure (pehle list banao, fir triangle mein baanto), bas list ab Fibonacci sequence hai (0,1,1,2,3,5,8...) — har number pichle do ka sum.`,
+  rows(n){ const total=n*(n+1)/2; let fibs=[]; let a=0,b=1; for(let k=0;k<total;k++){ fibs.push(a); const t=a+b; a=b; b=t; }
+    let out=[]; let idx=0; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){parts.push(fibs[idx]); idx++;} out.push({i, line:parts.join(' ')+' ', info:`fibs, total needed=${total}`}); } return out; }
+},
+
+/* ---------------- ADVANCED ALPHABET PATTERNS (53-55) ---------------- */
+{
+  cat:"Advanced Alphabet Patterns", id:"aa1", title:"53. Alphabet Diamond (ABCBA Pattern)",
+  same:"Palindrome Number Diamond (an2) jaisa hi structure, letters ke saath.",
+  formula:"Top: A..letter..A (palindrome) &nbsp;|&nbsp; Bottom: mirror",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(1, i + 1):
+        print(chr(64 + j), end='')
+    for j in range(i - 1):
+        print(chr(64 + i - 1 - j), end='')
+    print()
+for i in range(1, rows):
+    k = rows - i
+    for j in range(i):
+        print(' ', end='')
+    for j in range(1, k + 1):
+        print(chr(64 + j), end='')
+    for j in range(k - 1):
+        print(chr(64 + k - 1 - j), end='')
+    print()`,
+  explain:`an2 (Palindrome Number Diamond) ka letter-version — A se chadhte hue, fir wapas A tak utarte hue, jaise ABCBA, ABCDCBA...`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; let s=''; for(let j=1;j<=i;j++)s+=A(j); for(let j=0;j<i-1;j++)s+=A(i-1-j); out.push({i, line:rep(' ',sp)+s, info:`(top) spaces=${sp}`}); }
+    for(let i=1;i<n;i++){ const k=n-i, sp=i; let s=''; for(let j=1;j<=k;j++)s+=A(j); for(let j=0;j<k-1;j++)s+=A(k-1-j); out.push({i:`${i}'`, line:rep(' ',sp)+s, info:`(bottom) k=${k}, spaces=${sp}`}); } return out; }
+},
+{
+  cat:"Advanced Alphabet Patterns", id:"aa2", title:"54. Reverse Alphabet Staircase",
+  formula:"py <span class='i'>i</span>=0..n−1, count=n−<span class='i'>i</span> &nbsp;|&nbsp; letters from chr(64+n) downward",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    count = n - i
+    for j in range(count):
+        print(chr(64 + n - j), end=' ')
+    print()`,
+  explain:`Decreasing Numbers from n (bn9) ka letter-version — har row hamesha last letter (E, n=5 ke liye) se shuru hoti hai, ulta count tak.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1, count=n-i; let parts=[]; for(let j=0;j<count;j++)parts.push(A(n-j)); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, count=${count}, starts at ${A(n)}`}); } return out; }
+},
+{
+  cat:"Advanced Alphabet Patterns", id:"aa3", title:"55. Alphabet Border Rectangle",
+  same:"Hollow Square (bs8) jaisa hi border-idea, par letters ke saath — top/bottom row poori A..Z sequence, beech mein sirf left/right column A aur last-letter.",
+  formula:"top/bottom row → A..n letters &nbsp;|&nbsp; left col → A &nbsp;|&nbsp; right col → chr(64+n)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(n):
+        if i == 0 or i == n - 1:
+            print(chr(65 + j), end=' ')
+        elif j == 0:
+            print(chr(65), end=' ')
+        elif j == n - 1:
+            print(chr(64 + n), end=' ')
+        else:
+            print(' ', end=' ')
+    print()`,
+  explain:`Hollow Square (bs8) ka letter-rich version — top aur bottom row mein A se shuru karke sequence chalti hai, beech ki rows mein sirf left edge par 'A' aur right edge par last letter.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++){ if(i===0||i===n-1) parts.push(String.fromCharCode(65+j)); else if(j===0) parts.push('A'); else if(j===n-1) parts.push(A(n)); else parts.push(' '); } out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, border row? ${i===0||i===n-1}`}); } return out; }
+},
+
+/* ---------------- COMPLEX MIXED PATTERNS (56-60) ---------------- */
+{
+  cat:"Complex Mixed Patterns", id:"cm1", title:"56. Number X Pattern",
+  same:"X Pattern (as2) jaisa hi diagonal idea, bas star ki jagah row-number (i+1) print hota hai.",
+  formula:"agar <span class='j'>j</span>==<span class='i'>i</span> ya <span class='j'>j</span>==n−1−<span class='i'>i</span> → print(<span class='i'>i</span>+1)",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(n):
+    for j in range(n):
+        if j == i or j == n - 1 - i:
+            print(i + 1, end='')
+        else:
+            print(' ', end='')
+    print()`,
+  explain:`X Pattern (as2) ka number-version — diagonals par star ki jagah current row-number (i+1) print hota hai.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let s=''; for(let j=0;j<n;j++)s+=(j===i||j===n-1-i)?String(i+1):' '; out.push({i, line:s, info:`py i=${i}, diagonals → print ${i+1}`}); } return out; }
+},
+{
+  cat:"Complex Mixed Patterns", id:"cm2", title:"57. Concentric Square Numbers (Shell Pattern)",
+  formula:"mn = min(<span class='i'>i</span>, n−1−<span class='i'>i</span>, <span class='j'>j</span>, n−1−<span class='j'>j</span>) &nbsp;|&nbsp; print mn+1",
+  code:`n = int(input('Enter the size: '))
+for i in range(n):
+    for j in range(n):
+        a = i
+        b = n - 1 - i
+        c = j
+        d = n - 1 - j
+        mn = a
+        if b < mn: mn = b
+        if c < mn: mn = c
+        if d < mn: mn = d
+        print(mn + 1, end=' ')
+    print()`,
+  explain:`Har cell ki <b>4 deewaron se distance</b> nikali jaati hai (top, bottom, left, right), unme se sabse kam wali (mn) use hoti hai — yehi value+1 print hoti hai. Isi se concentric "shells" ban jaati hain, jaise pyaaz ki layers.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++){ const mn=Math.min(i, n-1-i, j, n-1-j); parts.push(mn+1); } out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, min-distance shell`}); } return out; }
+},
+{
+  cat:"Complex Mixed Patterns", id:"cm3", title:"58. Number Distance Pattern (|i−j|+1)",
+  formula:"print |<span class='i'>i</span>−<span class='j'>j</span>|+1",
+  code:`n = int(input('Enter the size: '))
+for i in range(n):
+    for j in range(n):
+        diff = i - j
+        if diff < 0:
+            diff = -diff
+        print(diff + 1, end=' ')
+    print()`,
+  explain:`Har cell ki value uski <b>main diagonal se distance + 1</b> hai. Diagonal (jaha i==j) par hamesha 1 hota hai, jitna door utna bada number — symmetric V-shape banta hai har row mein.`,
+  rows(n){ let out=[]; for(let idx=1;idx<=n;idx++){ const i=idx-1; let parts=[]; for(let j=0;j<n;j++)parts.push(Math.abs(i-j)+1); out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, |i-j|+1`}); } return out; }
+},
+{
+  cat:"Complex Mixed Patterns", id:"cm4", title:"59. Hollow Number Triangle",
+  same:"Hollow Right Triangle (bs9) jaisa hi edge-condition, bas star ki jagah number (j) print hota hai.",
+  formula:"agar <span class='j'>j</span>==1 ya <span class='j'>j</span>==<span class='i'>i</span> ya <span class='i'>i</span>==rows → print(<span class='j'>j</span>)",
+  code:`rows = int(input('Enter the number of rows: '))
+for i in range(1, rows + 1):
+    for j in range(1, i + 1):
+        if j == 1 or j == i or i == rows:
+            print(j, end=' ')
+        else:
+            print(' ', end=' ')
+    print()`,
+  explain:`Hollow Right Triangle (bs9) ka number-version — outline par '*' ki jagah ab column-number (j) print hota hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=i;j++)parts.push((j===1||j===i||i===n)?String(j):' '); out.push({i, line:parts.join(' ')+' ', info:`edges + last row solid, n=${n}`}); } return out; }
+},
+{
+  cat:"Complex Mixed Patterns", id:"cm5", title:"60. Right-aligned Decreasing Number Triangle",
+  formula:"spaces=n−<span class='i'>i</span> &nbsp;|&nbsp; print <span class='i'>i</span>−<span class='j'>j</span> for <span class='j'>j</span>=0..<span class='i'>i</span>−1",
+  code:`n = int(input('Enter the number of rows: '))
+for i in range(1, n + 1):
+    for j in range(n - i):
+        print(' ', end='')
+    for j in range(i):
+        print(i - j, end=' ')
+    print()`,
+  explain:`Decreasing Numbers (bn5) jaisa countdown (i, i−1, ..., 1), par ab right-aligned hai — spaces ghatte jaate hain jaise row badhti hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i; let parts=[]; for(let j=0;j<i;j++)parts.push(i-j); out.push({i, line:rep(' ',sp)+parts.join(' ')+' ', info:`spaces=${sp}, countdown from ${i}`}); } return out; }
+},
+
+/* ================================================================
+   MASTER PATTERNS — Advanced Logic (beyond plain nested loops)
+   ================================================================ */
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp1", title:"Spiral Number Matrix",
+  formula:"4 boundary pointers (top,bottom,left,right) jo shrink hote hain, num clockwise spiral mein fill",
+  code:`n = int(input("Enter the size: "))
+mat = [[0] * n for _ in range(n)]
+top, bottom, left, right = 0, n - 1, 0, n - 1
+num = 1
+while top <= bottom and left <= right:
+    for j in range(left, right + 1):
+        mat[top][j] = num; num += 1
+    top += 1
+    for i in range(top, bottom + 1):
+        mat[i][right] = num; num += 1
+    right -= 1
+    if top <= bottom:
+        for j in range(right, left - 1, -1):
+            mat[bottom][j] = num; num += 1
+        bottom -= 1
+    if left <= right:
+        for i in range(bottom, top - 1, -1):
+            mat[i][left] = num; num += 1
+        left += 1
+for row in mat:
+    print(' '.join(f"{v:>3}" for v in row))`,
+  explain:`Yahan simple "i/j formula" kaam nahi karta — instead <b>4 pointers</b> (top, bottom, left, right) define karte hain ki abhi konsi "ring" fill ho rahi hai. Har while-iteration mein ek poora ring (top row → right col → bottom row → left col) traverse hota hai, fir pointers andar shrink ho jaate hain. Yeh classic "matrix spiral traversal" interview problem hai.`,
+  rows(n){
+    let mat = Array.from({length:n}, () => Array(n).fill(0));
+    let top=0, bottom=n-1, left=0, right=n-1, num=1;
+    while(top<=bottom && left<=right){
+      for(let j=left;j<=right;j++){ mat[top][j]=num; num++; }
+      top++;
+      for(let i=top;i<=bottom;i++){ mat[i][right]=num; num++; }
+      right--;
+      if(top<=bottom){ for(let j=right;j>=left;j--){ mat[bottom][j]=num; num++; } bottom--; }
+      if(left<=right){ for(let i=bottom;i>=top;i--){ mat[i][left]=num; num++; } left++; }
+    }
+    let out=[]; for(let r=0;r<n;r++){ out.push({i:r+1, line: mat[r].map(v=>String(v).padStart(3)).join(' '), info:`row ${r}: ${mat[r].join(',')}`}); } return out;
+  }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp2", title:"Boustrophedon Snake Number Fill",
+  formula:"row even → left→right &nbsp;|&nbsp; row odd → right→left (jaise ghonghe/saanp chalta hai)",
+  code:`n = int(input("Enter the size: "))
+num = 1
+for i in range(n):
+    row = []
+    for j in range(n):
+        row.append(num)
+        num += 1
+    if i % 2 == 1:
+        row.reverse()
+    print(' '.join(f"{v:>3}" for v in row))`,
+  explain:`Pehle row normally left-to-right fill hoti hai (jaisa Square with Consecutive Numbers, bn10), <b>fir odd rows ko reverse kar diya jaata hai</b> — isse ek "snake" jaisa zigzag-fill ban jaata hai, jo print ki tarah text scanning mein use hota hai (boustrophedon — bullock-plough ki tarah aage-peeche).`,
+  rows(n){ let out=[]; let num=1; for(let i=0;i<n;i++){ let row=[]; for(let j=0;j<n;j++){row.push(num); num++;} if(i%2===1) row.reverse(); out.push({i, line: row.map(v=>String(v).padStart(3)).join(' '), info:`py i=${i}, ${i%2===1?'reversed':'normal'}`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp3", title:"Sierpinski Triangle (Pascal mod 2)",
+  formula:"coef = C(i,j) (Pascal's recurrence) &nbsp;|&nbsp; agar coef odd → '*', warna space",
+  code:`rows = int(input("Enter the number of rows: "))
+for i in range(rows):
+    for j in range(rows - i):
+        print(' ', end='')
+    coef = 1
+    for j in range(i + 1):
+        print('*' if coef % 2 == 1 else ' ', end=' ')
+        coef = coef * (i - j) // (j + 1)
+    print()`,
+  explain:`Pascal's Triangle (mx3) ke <b>coefficients ka sirf parity</b> (odd/even) dekha jaata hai — jab binomial coefficient odd hota hai tabhi star print hota hai. Yeh hi simple-sa trick "Sierpinski Triangle" (fractal) bana deta hai — n jitna bada hoga (slider use karo), fractal jitna clear dikhega.`,
+  rows(n){ let out=[]; for(let i=0;i<n;i++){ const sp=n-i; let coef=1; let parts=[]; for(let j=0;j<=i;j++){ parts.push(coef%2===1?'*':' '); coef = Math.floor(coef*(i-j)/(j+1)); } out.push({i, line:rep(' ',sp)+parts.join(' '), info:`py i=${i}, coef parity → fractal`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp4", title:"Christmas Tree with Trunk",
+  formula:"Pyramid (st3 jaisa) + fixed-width trunk neeche",
+  code:`rows = int(input("Enter the number of pyramid rows: "))
+for i in range(1, rows + 1):
+    for j in range(rows - i):
+        print(' ', end='')
+    for j in range(2 * i - 1):
+        print('*', end='')
+    print()
+# trunk — 2 fixed rows, center-aligned
+for i in range(2):
+    for j in range(rows - 1):
+        print(' ', end='')
+    print('|||')`,
+  explain:`Pyramid wala formula (st3) hi reuse hota hai upar ke liye, lekin neeche ek <b>fixed-width "trunk"</b> jod diya gaya hai (decorative, formula se nahi nikalta — sirf 2 lines, hardcoded "|||"). Real-world code mein aksar aisa hota hai: ek formula-based "core" + kuch fixed "extras" combine karke poora visual banta hai.`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ const sp=n-i, st=2*i-1; out.push({i, line:rep(' ',sp)+rep('*',st), info:`(tree) spaces=${sp}, stars=${st}`}); }
+    for(let i=1;i<=2;i++){ out.push({i:`trunk${i}`, line:rep(' ',Math.max(n-1,0))+'|||', info:`(trunk) fixed, not formula-based`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp5", title:"GCD Pattern Grid",
+  formula:"print gcd(<span class='i'>i</span>, <span class='j'>j</span>) for <span class='i'>i</span>,<span class='j'>j</span> = 1..n",
+  code:`import math
+n = int(input("Enter the size: "))
+for i in range(1, n + 1):
+    for j in range(1, n + 1):
+        print(math.gcd(i, j), end='\\t')
+    print()`,
+  explain:`Multiplication Table (an3) jaisa hi grid-structure, bas value <code>i×j</code> nahi — <code>gcd(i,j)</code> hai. Diagonal (i==j) par hamesha value <b>i</b> hi aata hai (kyunki gcd(i,i)=i), aur jahan ek number doosre ko evenly divide karta hai wahan bhi bada gcd dikhta hai.`,
+  rows(n){ function gcd(a,b){ while(b){ [a,b]=[b,a%b]; } return a; } let out=[]; for(let i=1;i<=n;i++){ let parts=[]; for(let j=1;j<=n;j++)parts.push(gcd(i,j)); out.push({i, line:parts.join('\t'), info:`gcd(${i}, 1..${n})`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp6", title:"Binary Floyd's Triangle",
+  formula:"Floyd's Triangle (bn3) jaisa hi, bas <code>bin()</code> se binary string print hoti hai",
+  code:`n = int(input("Enter the number of rows: "))
+num = 1
+for i in range(1, n + 1):
+    for j in range(i):
+        print(bin(num)[2:], end=' ')
+        num += 1
+    print()`,
+  explain:`Floyd's Triangle (bn3) ka bilkul wahi structure, bas <code>bin(num)[2:]</code> use kiya gaya hai — yeh number ko binary string mein convert karta hai aur "0b" prefix hata deta hai. 1→'1', 2→'10', 3→'11'... isse number-system conversion ka concept bhi triangle ke saath mix ho jaata hai.`,
+  rows(n){ let out=[]; let num=1; for(let i=1;i<=n;i++){ let parts=[]; for(let j=0;j<i;j++){ parts.push(num.toString(2)); num++; } out.push({i, line:parts.join(' ')+' ', info:`decimal→binary, count=${i}`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp7", title:"Alternating Case Alphabet Triangle",
+  formula:"char = chr(64+<span class='j'>j</span>) &nbsp;|&nbsp; agar <span class='j'>j</span> even → lowercase",
+  code:`n = int(input("Enter the number of rows: "))
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        ch = chr(64 + j)
+        if j % 2 == 0:
+            ch = ch.lower()
+        print(ch, end='')
+    print()`,
+  explain:`Alphabet Triangle (ba1) jaisa hi base structure, bas ek extra check add hua — column position (<b>j</b>) even hai toh letter ko <code>.lower()</code> kar diya jaata hai. Isse "AbCdE" jaisa alternating-case effect milta hai, jo har row mein consistent rehta hai (column-based, row-based nahi).`,
+  rows(n){ let out=[]; for(let i=1;i<=n;i++){ let s=''; for(let j=1;j<=i;j++){ let ch=A(j); if(j%2===0) ch=ch.toLowerCase(); s+=ch; } out.push({i, line:s, info:`j even → lowercase`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp8", title:"ZigZag Wave Pattern",
+  formula:"wave = 2(n−1) &nbsp;|&nbsp; pos = |(<span class='j'>col</span> mod wave) − (n−1)| &nbsp;|&nbsp; star jab pos==<span class='i'>i</span>",
+  code:`n = int(input("Enter the height: "))
+wave = 2 * (n - 1)
+width = wave * 3
+for i in range(n):
+    line = ''
+    for c in range(width):
+        pos = abs((c % wave) - (n - 1))
+        line += '*' if pos == i else ' '
+    print(line)`,
+  explain:`Yeh ek "triangle wave" generate karta hai using <code>abs()</code> aur modulo ka combo — <code>c % wave</code> ek repeating saw-tooth deta hai, fir <code>abs(... - (n-1))</code> usse upar-neeche bounce karta hai. Result: ek zigzag (W/M jaisi) lehar jo screen ke aage-peeche repeat hoti hai. Yeh signal-processing mein "triangle wave" banane ka basic idea hai!`,
+  rows(n){
+    if(n<2) return [{i:1, line:'*', info:'n=1, trivial single point'}];
+    const wave=2*(n-1), width=wave*3; let out=[];
+    for(let i=0;i<n;i++){ let line=''; for(let c=0;c<width;c++){ const pos=Math.abs((c%wave)-(n-1)); line += (pos===i)?'*':' '; } out.push({i, line, info:`wave=${wave}, looking for pos==${i}`}); }
+    return out;
+  }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp9", title:"Concentric Square Rings (Bullseye)",
+  formula:"d = min(<span class='i'>i</span>, n−1−<span class='i'>i</span>, <span class='j'>j</span>, n−1−<span class='j'>j</span>) &nbsp;|&nbsp; agar d even → '*'",
+  code:`n = int(input("Enter the size: "))
+for i in range(n):
+    for j in range(n):
+        d = min(i, n - 1 - i, j, n - 1 - j)
+        print('*' if d % 2 == 0 else ' ', end=' ')
+    print()`,
+  explain:`Concentric Shell (cm2) jaisa hi "distance from nearest wall" (d) nikala jaata hai, lekin is baar value print nahi hoti — sirf <b>d ki parity</b> (even/odd) check hoti hai. Isse alternating filled/hollow square "rings" ban jaate hain, jaise target/bullseye ya pyaaz ki ulti-bharti layers.`,
+  rows(n){ let out=[]; for(let i=0;i<n;i++){ let parts=[]; for(let j=0;j<n;j++){ const d=Math.min(i, n-1-i, j, n-1-j); parts.push(d%2===0?'*':' '); } out.push({i, line:parts.join(' ')+' ', info:`py i=${i}, ring parity`}); } return out; }
+},
+{
+  cat:"Master Patterns (Advanced Logic)", id:"mp10", title:"Brick Wall Pattern",
+  formula:"har row mein 3-char '#' blocks, alternating rows mein offset (staggered jaisa real brick wall)",
+  code:`n = int(input("Enter the number of rows: "))
+width = 16
+for i in range(n):
+    offset = 3 if i % 2 == 0 else 0
+    line = ' ' * offset
+    j = offset
+    while j < width:
+        take = min(3, width - j)
+        line += '#' * take + ' '
+        j += take + 1
+    print(line)`,
+  explain:`Yahan <b>while-loop</b> use hota hai (for-range nahi) kyunki block-size aur leftover space row ke end par predictable nahi hai. Alternate rows mein 3-character offset diya jaata hai — isi staggering se asli brick-wall jaisa look milta hai, jaha upar-neeche ki bricks ek doosre se "aadhi-aadhi" overlap karti hain.`,
+  rows(n){ const width=16; let out=[]; for(let i=0;i<n;i++){ const offset = (i%2===0)?3:0; let line=rep(' ',offset); let j=offset; while(j<width){ const take=Math.min(3, width-j); line += rep('#',take)+' '; j += take+1; } out.push({i, line, info:`py i=${i}, offset=${offset}`}); } return out; }
+},
+
+];
+
+/* ============== RENDER ENGINE ============== */
+let currentId = PATTERNS[0].id;
+let currentN = 5;
+
+function dimComments(code){
+  return code.split('\n').map(line=>{
+    const idx = line.indexOf('#');
+    if(idx === -1) return escapeHtml(line);
+    return escapeHtml(line.slice(0,idx)) + '<span class="c">' + escapeHtml(line.slice(idx)) + '</span>';
+  }).join('\n');
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildNav(){
+  const cats = [...new Set(PATTERNS.map(p=>p.cat))];
+  let html = '';
+  cats.forEach(cat=>{
+    html += `<div class="cat"><div class="cat-label">${cat}</div>`;
+    PATTERNS.filter(p=>p.cat===cat).forEach((p,idx)=>{
+      html += `<div class="item" data-id="${p.id}"><span class="n">${String(idx+1).padStart(2,'0')}</span>${p.title}</div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('navHost').innerHTML = html;
+  document.querySelectorAll('.item').forEach(el=>{
+    el.addEventListener('click', ()=>{ currentId = el.dataset.id; render(); });
+  });
+}
+
+function render(){
+  const p = PATTERNS.find(x=>x.id===currentId);
+  document.querySelectorAll('.item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.id===currentId);
+  });
+
+  const rows = p.rows(currentN);
+  const outLines = rows.map((r,idx)=>`<span class="ln" style="animation-delay:${idx*45}ms">${escapeHtml(r.line)||' '}</span>`).join('\n');
+  const traceRows = rows.map(r=>`<tr><td class="i">${r.i}</td><td class="info">${escapeHtml(r.info)}</td><td class="line">${escapeHtml(r.line)}</td></tr>`).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="crumbs"><b>${p.cat}</b> / ${p.title}</div>
+    <div class="title-row">
+      <h1>${p.title}</h1>
+    </div>
+    ${p.same ? `<div class="same-as">${p.same}</div>` : ''}
+    <div class="formula">${p.formula}</div>
+
+    <div class="ctrl-row">
+      <div class="n-box">
+        <label>rows (n)</label>
+        <input type="range" id="nSlider" min="1" max="9" value="${currentN}">
+        <span class="n-val" id="nVal">${currentN}</span>
+      </div>
+    </div>
+
+    ${p.warn ? `<div class="warn-note"><b>⚠ Notes mein galti mili:</b> ${p.warn}</div>` : ''}
+
+    <div class="panel">
+      <h3>Live Output</h3>
+      <div class="output-card"><pre id="outPre">${outLines}</pre></div>
+    </div>
+
+    <div class="panel">
+      <h3>Trace Table</h3>
+      <table class="trace">
+        <thead><tr><th>Row</th><th>Loop values</th><th>Output line</th></tr></thead>
+        <tbody>${traceRows}</tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Code</h3>
+      <pre class="code">${dimComments(p.code)}</pre>
+    </div>
+
+    <div class="panel">
+      <h3>Samjho (Hinglish)</h3>
+      <div class="explain">${p.explain}</div>
+    </div>
+  `;
+
+  document.getElementById('nSlider').addEventListener('input', (e)=>{
+    currentN = parseInt(e.target.value);
+    document.getElementById('nVal').textContent = currentN;
+    render();
+  });
+
+  document.getElementById('main').scrollIntoView({behavior:'instant', block:'start'});
+}
+
+buildNav();
+render();
+</script>
+</body>
+</html>
